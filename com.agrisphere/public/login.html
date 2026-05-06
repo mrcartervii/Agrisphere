@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AgriSphere | Login</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="auth-container">
+        <div class="auth-card">
+            <div class="auth-header">
+                <h1>AgriSphere</h1>
+                <p>Global Agricultural Intelligence</p>
+            </div>
+            
+            <form id="loginForm">
+                <div style="margin-bottom: 15px; text-align: center;">
+                    <label style="cursor: pointer; font-size: 0.9rem;">
+                        <input type="checkbox" id="isRegister" onchange="toggleRegister()"> Create a New Account
+                    </label>
+                </div>
+
+                <div class="form-group" id="roleGroup" style="display: none;">
+                    <label for="role">Account Type (Role)</label>
+                    <select id="role" class="form-input" style="width: 100%; padding: 12px; border: 1px solid #e5e7eb; border-radius: 10px;">
+                        <option value="FARMER">Farmer</option>
+                        <option value="LOGISTICS_PROVIDER">Logistics Provider</option>
+                        <option value="BUYER">Wholesaler / Buyer</option>
+                        <option value="SME_BUSINESS">SME Business</option>
+                        <option value="ADMIN">System Admin</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="email">Email Address</label>
+                    <input type="email" id="email" placeholder="name@company.com" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="password">Password</label>
+                    <input type="password" id="password" placeholder="••••••••" required>
+                </div>
+                
+                <button type="submit" class="btn-primary" id="loginBtn">Secure Sign In</button>
+            </form>
+            
+            <div id="message" style="margin-top: 20px; text-align: center; display: none;"></div>
+        </div>
+    </div>
+
+    <script src="js/app.js"></script>
+    <script>
+        document.getElementById('loginForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+            const role = document.getElementById('role') ? document.getElementById('role').value : 'ADMIN';
+            const btn = document.getElementById('loginBtn');
+            const msg = document.getElementById('message');
+            const isRegister = document.getElementById('isRegister').checked;
+            
+            btn.disabled = true;
+            btn.innerText = 'Authenticating...';
+            
+            try {
+                const endpoint = isRegister ? '/api/auth/register' : '/api/auth/login';
+                const payload = isRegister ? { email, password, role, firstName: 'Partner' } : { email, password };
+                
+                const response = await fetch(endpoint, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                
+                const data = await response.json();
+                
+                if (data.success || data.userId) { // Login returns success, Register returns userId
+                    if(isRegister) {
+                        msg.style.display = 'block';
+                        msg.style.color = '#065f46';
+                        msg.innerText = 'Registration successful! Proceeding...';
+                        // Auto login after register
+                        const loginResp = await fetch('/api/auth/login', {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({ email, password })
+                        });
+                        const loginData = await loginResp.json();
+                        localStorage.setItem('user', JSON.stringify(loginData));
+                        setTimeout(() => window.location.href = '/index.html', 1000);
+                    } else {
+                        localStorage.setItem('user', JSON.stringify(data));
+                        msg.style.display = 'block';
+                        msg.style.color = '#065f46';
+                        msg.innerText = 'Redirecting to dashboard...';
+                        setTimeout(() => window.location.href = '/index.html', 1000);
+                    }
+                } else {
+                    msg.style.display = 'block';
+                    msg.style.color = '#991b1b';
+                    msg.innerText = data.error || 'Invalid credentials';
+                    btn.disabled = false;
+                    btn.innerText = 'Secure Sign In';
+                }
+            } catch (err) {
+                msg.style.display = 'block';
+                msg.style.color = '#991b1b';
+                msg.innerText = 'Connection error. Please try again.';
+                btn.disabled = false;
+                btn.innerText = 'Secure Sign In';
+            }
+        });
+
+        function toggleRegister() {
+            const isReg = document.getElementById('isRegister').checked;
+            document.getElementById('roleGroup').style.display = isReg ? 'block' : 'none';
+            document.getElementById('loginBtn').innerText = isReg ? 'Create Account' : 'Secure Sign In';
+        }
+    </script>
+</body>
+</html>

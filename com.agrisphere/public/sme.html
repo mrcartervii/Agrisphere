@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AgriSphere | SME Portal</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        .inventory-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+        .inventory-table th, .inventory-table td {
+            text-align: left;
+            padding: 16px;
+            border-bottom: 1px solid #e5e7eb;
+        }
+        .inventory-table th {
+            background-color: #f9fafb;
+            color: var(--primary-color);
+            font-weight: 700;
+        }
+        .status-badge {
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+        .status-low { background: #fee2e2; color: #991b1b; }
+        .status-ok { background: #d1fae5; color: #065f46; }
+    </style>
+</head>
+<body>
+    <div class="dashboard-layout">
+        <aside class="sidebar">
+            <div class="sidebar-logo">
+                <span style="color: var(--secondary-color)">🌍</span> AgriSphere
+            </div>
+            <nav>
+                <ul class="nav-menu">
+                    <li class="nav-item">
+                        <a href="index.html" class="nav-link">Dashboard</a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="marketplace.html" class="nav-link">Marketplace</a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="logistics.html" class="nav-link">Logistics</a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="sme.html" class="nav-link active">SME Portal</a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="forecast.html" class="nav-link">AI Forecasts</a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="messages.html" class="nav-link">Messages</a>
+                    </li>
+                </ul>
+            </nav>
+            <div style="margin-top: auto;">
+                <a href="login.html" class="nav-link" onclick="localStorage.clear()">Logout</a>
+            </div>
+        </aside>
+
+        <main class="main-content">
+            <header class="header-top">
+                <div>
+                    <h2>SME Operations Portal</h2>
+                    <p style="color: #6b7280">Manage your inventory, documents, and business growth.</p>
+                </div>
+                <button class="btn-primary" style="width: auto; padding: 10px 24px;" onclick="addNewItem()">+ Add Item</button>
+            </header>
+
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-label">Stock Value</div>
+                    <div class="stat-value" id="smeStockValue">$0.00</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Low Stock Alerts</div>
+                    <div class="stat-value" id="smeLowStockCount" style="color: #991b1b">0</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Compliance Status</div>
+                    <div class="stat-value" style="color: var(--accent-color)">100%</div>
+                </div>
+            </div>
+
+            <div class="data-card">
+                <h3 class="card-title">Inventory Management</h3>
+                <table class="inventory-table">
+                    <thead>
+                        <tr>
+                            <th>Product Name</th>
+                            <th>Quantity</th>
+                            <th>Unit Cost</th>
+                            <th>Location</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody id="inventoryBody">
+                        <tr><td colspan="5" style="text-align:center">Loading inventory...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </main>
+    </div>
+
+    <script src="js/app.js"></script>
+    <script>
+        const userData = JSON.parse(localStorage.getItem('user'));
+        if (!userData) window.location.href = '/login.html';
+
+        async function loadSMEData() {
+            try {
+                // Load Dashboard Stats
+                const stats = await AgriSphere.apiCall(`/api/sme/dashboard?businessId=${userData.userId}`);
+                document.getElementById('smeStockValue').innerText = AgriSphere.formatCurrency(stats.totalInventoryValue || 0);
+                document.getElementById('smeLowStockCount').innerText = stats.lowStockItems || 0;
+
+                // Load Inventory List
+                const inventory = await AgriSphere.apiCall(`/api/sme/inventory?businessId=${userData.userId}`);
+                const body = document.getElementById('inventoryBody');
+                
+                if (inventory.length === 0) {
+                    body.innerHTML = '<tr><td colspan="5" style="text-align:center">No inventory items found.</td></tr>';
+                } else {
+                    body.innerHTML = inventory.map(item => {
+                        const isLow = item.quantityOnHand <= item.reorderPoint;
+                        return `
+                            <tr>
+                                <td><strong>${item.productName}</strong></td>
+                                <td>${item.quantityOnHand} ${item.unit}</td>
+                                <td>${AgriSphere.formatCurrency(item.unitCost)}</td>
+                                <td>${item.storageLocation}</td>
+                                <td>
+                                    <span class="status-badge ${isLow ? 'status-low' : 'status-ok'}">
+                                        ${isLow ? 'Low Stock' : 'Optimal'}
+                                    </span>
+                                </td>
+                            </tr>
+                        `;
+                    }).join('');
+                }
+            } catch (err) {
+                console.error("SME Data Load Error:", err);
+            }
+        }
+
+        async function addNewItem() {
+            const name = prompt("Enter product name:");
+            if (!name) return;
+            const qty = prompt("Enter quantity on hand:");
+            if (!qty || isNaN(qty)) return;
+            const unit = prompt("Enter unit (e.g. kg, boxes, bags):", "kg");
+            if (!unit) return;
+            const cost = prompt("Enter unit cost ($):");
+            if (!cost || isNaN(cost)) return;
+
+            try {
+                const newItem = {
+                    businessId: userData.userId,
+                    productName: name,
+                    quantityOnHand: parseFloat(qty),
+                    unit: unit,
+                    unitCost: parseFloat(cost),
+                    reorderPoint: parseFloat(qty) * 0.2, // Default reorder point
+                    storageLocation: "General Storage"
+                };
+
+                const result = await AgriSphere.apiCall('/api/sme/inventory', 'POST', newItem);
+                
+                if (result.success) {
+                    alert('Item added successfully!');
+                    loadSMEData(); // Reload inventory
+                } else {
+                    alert('Failed to add item.');
+                }
+            } catch (err) {
+                console.error('Error adding item:', err);
+                alert('Connection error.');
+            }
+        }
+
+        loadSMEData();
+    </script>
+</body>
+</html>

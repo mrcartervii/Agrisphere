@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AgriSphere | AI Forecasts</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        .forecast-container {
+            display: grid;
+            grid-template-columns: 1fr 2fr;
+            gap: 30px;
+            margin-top: 30px;
+        }
+        .form-card {
+            background: white;
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            border: 1px solid #f3f4f6;
+        }
+        .form-group {
+            margin-bottom: 20px;
+        }
+        .form-label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: var(--text-color);
+        }
+        .form-select, .form-input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #e5e7eb;
+            border-radius: 10px;
+            font-family: inherit;
+        }
+        .result-card {
+            background: white;
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            border: 1px solid #f3f4f6;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+        .prediction-value {
+            font-size: 3rem;
+            font-weight: 800;
+            color: var(--primary-color);
+            margin: 20px 0;
+            text-align: center;
+        }
+        .confidence-badge {
+            display: inline-block;
+            padding: 8px 16px;
+            background: #dbeafe;
+            color: #1e40af;
+            border-radius: 20px;
+            font-size: 0.875rem;
+            font-weight: 700;
+            margin: 0 auto;
+        }
+        .placeholder-graph {
+            height: 200px;
+            background: linear-gradient(to top, rgba(16, 185, 129, 0.1), transparent);
+            border-bottom: 2px solid var(--accent-color);
+            margin-top: 30px;
+            position: relative;
+            border-radius: 0 0 10px 10px;
+        }
+        .dynamic-sparkline {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 20" preserveAspectRatio="none"><path d="M0,20 Q10,15 20,18 T40,10 T60,12 T80,5 T100,2" fill="none" stroke="%2310b981" stroke-width="2"/></svg>');
+            background-size: 100% 100%;
+        }
+    </style>
+</head>
+<body>
+    <div class="dashboard-layout">
+        <aside class="sidebar">
+            <div class="sidebar-logo">
+                <span style="color: var(--secondary-color)">🌍</span> AgriSphere
+            </div>
+            <nav>
+                <ul class="nav-menu">
+                    <li class="nav-item">
+                        <a href="index.html" class="nav-link">Dashboard</a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="marketplace.html" class="nav-link">Marketplace</a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="logistics.html" class="nav-link">Logistics</a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="sme.html" class="nav-link">SME Portal</a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="forecast.html" class="nav-link active">AI Forecasts</a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="messages.html" class="nav-link">Messages</a>
+                    </li>
+                </ul>
+            </nav>
+            <div style="margin-top: auto;">
+                <a href="login.html" class="nav-link" onclick="localStorage.clear()">Logout</a>
+            </div>
+        </aside>
+
+        <main class="main-content">
+            <header class="header-top">
+                <div>
+                    <h2>AI Demand Forecast</h2>
+                    <p style="color: #6b7280">Predict market trends using our machine learning models.</p>
+                </div>
+            </header>
+
+            <div class="forecast-container">
+                <div class="form-card">
+                    <h3 style="margin-bottom: 20px;">Forecast Parameters</h3>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Product Category</label>
+                        <select id="foreCategory" class="form-select">
+                            <option value="Fruits">Fruits</option>
+                            <option value="Vegetables">Vegetables</option>
+                            <option value="Grains">Grains</option>
+                            <option value="Coffee Beans">Coffee Beans</option>
+                            <option value="Livestock">Livestock</option>
+                            <option value="Dairy">Dairy</option>
+                            <option value="Seeds">Seeds</option>
+                            <option value="Fertilizers">Fertilizers</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Region Code</label>
+                        <select id="foreRegion" class="form-select">
+                            <option value="Kenya">Kenya (East Africa)</option>
+                            <option value="Ethiopia">Ethiopia (East Africa)</option>
+                            <option value="Ukraine">Ukraine (Eastern Europe)</option>
+                            <option value="Brazil">Brazil (South America)</option>
+                            <option value="Thailand">Thailand (Southeast Asia)</option>
+                            <option value="India">India (South Asia)</option>
+                            <option value="Netherlands">Netherlands (Western Europe)</option>
+                            <option value="Global">Global Market</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Projection Timeline (Days)</label>
+                        <input type="number" id="foreDays" class="form-input" value="30" min="7" max="365">
+                    </div>
+
+                    <button class="btn-primary" onclick="generateForecast()">Generate Prediction</button>
+                </div>
+
+                <div class="result-card" id="resultContainer" style="display: none; text-align: center;">
+                    <h3 style="color: #6b7280">Predicted Global Demand</h3>
+                    <div class="prediction-value" id="predValue">Loading...</div>
+                    <div style="margin-bottom: 10px; color: #6b7280;">Units required over <span id="predDays">X</span> days</div>
+                    
+                    <div class="confidence-badge">
+                        AI Confidence Level: <span id="predConfLevel">HIGH</span>
+                    </div>
+
+                    <div class="placeholder-graph">
+                        <div class="dynamic-sparkline"></div>
+                    </div>
+                </div>
+
+                <div class="result-card" id="initialState" style="text-align: center; border: 2px dashed #e5e7eb;">
+                    <div style="font-size: 3rem; margin-bottom: 15px;">🧠</div>
+                    <h3 style="color: #6b7280">Select parameters to generate an AI forecast</h3>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="js/app.js"></script>
+    <script>
+        const userData = JSON.parse(localStorage.getItem('user'));
+        if (!userData) window.location.href = '/login.html';
+
+        async function generateForecast() {
+            const category = document.getElementById('foreCategory').value;
+            const region = document.getElementById('foreRegion').value;
+            const days = document.getElementById('foreDays').value;
+
+            document.getElementById('initialState').style.display = 'none';
+            const resultBox = document.getElementById('resultContainer');
+            resultBox.style.display = 'flex';
+            document.getElementById('predValue').innerText = 'Calculating...';
+
+            try {
+                const response = await AgriSphere.apiCall(`/api/forecast/predict?category=${category}&region=${region}&days=${days}`);
+                
+                // Add a small artificial delay for dramatic effect
+                setTimeout(() => {
+                    if (response.predictedDemand === 0) {
+                        document.getElementById('predValue').innerText = "Not Enough Data";
+                        document.getElementById('predValue').style.color = "#9ca3af";
+                    } else {
+                        document.getElementById('predValue').innerText = Math.round(response.predictedDemand).toLocaleString() + " units";
+                        document.getElementById('predValue').style.color = "var(--primary-color)";
+                        document.getElementById('predDays').innerText = days;
+                        document.getElementById('predConfLevel').innerText = response.confidenceLevel;
+                    }
+                }, 800);
+            } catch (err) {
+                console.error("Forecast Error:", err);
+                document.getElementById('predValue').innerText = "System Error";
+            }
+        }
+    </script>
+</body>
+</html>

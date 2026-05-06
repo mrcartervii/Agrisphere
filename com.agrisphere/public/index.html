@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AgriSphere | Dashboard</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="dashboard-layout">
+        <aside class="sidebar">
+            <div class="sidebar-logo">
+                <span style="color: var(--secondary-color)">🌍</span> AgriSphere
+            </div>
+            
+            <nav>
+                <ul class="nav-menu">
+                    <li class="nav-item">
+                        <a href="index.html" class="nav-link active">Dashboard</a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="marketplace.html" class="nav-link">Marketplace</a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="logistics.html" class="nav-link">Logistics</a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="sme.html" class="nav-link">SME Portal</a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="forecast.html" class="nav-link">AI Forecasts</a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="messages.html" class="nav-link">Messages</a>
+                    </li>
+                </ul>
+            </nav>
+            
+            <div style="margin-top: auto;">
+                <a href="login.html" class="nav-link" onclick="localStorage.clear()">Logout</a>
+            </div>
+        </aside>
+        
+        <main class="main-content">
+            <header class="header-top">
+                <div>
+                    <h2 id="welcomeUser">Welcome Back!</h2>
+                    <p style="color: #6b7280">System status: All operations normal.</p>
+                </div>
+                <div class="ai-badge">AI Optimized</div>
+            </header>
+            
+            <section class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-label">Active Orders</div>
+                    <div class="stat-value" id="activeOrdersCount">...</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Inventory Items</div>
+                    <div class="stat-value" id="inventoryCount">...</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Market Value (USD)</div>
+                    <div class="stat-value" id="marketValue">...</div>
+                </div>
+                <div class="stat-card" style="background-color: var(--secondary-color); color: white;">
+                    <div class="stat-label" style="color: white">Forecast Accuracy</div>
+                    <div class="stat-value" style="color: white">94.2%</div>
+                </div>
+            </section>
+            
+            <section class="content-row">
+                <div class="data-card">
+                    <h3 class="card-title">AI Demand Forecast (Next 30 Days)</h3>
+                    <div id="forecastContent" style="min-height: 200px; display: flex; align-items: center; justify-content: center; background: #f3f4f6; border-radius: 12px;">
+                        Loading AI predictions...
+                    </div>
+                </div>
+                
+                <div class="data-card">
+                    <h3 class="card-title">Recent Shipments</h3>
+                    <ul id="shipmentList" style="list-style: none;">
+                        <li style="padding: 10px 0; border-bottom: 1px solid #eee;">Loading shipments...</li>
+                    </ul>
+                </div>
+            </section>
+            
+        </main>
+    </div>
+
+    <script src="js/app.js"></script>
+    <script>
+        // Check Auth
+        const userData = localStorage.getItem('user');
+        if (!userData) {
+            window.location.href = '/login.html';
+        } else {
+            const user = JSON.parse(userData);
+            document.getElementById('welcomeUser').innerText = `Welcome Back, ${user.firstName}!`;
+            initDashboard(user);
+        }
+
+        async function initDashboard(user) {
+            // Load stats from API
+            try {
+                // Fetch SME stats
+                const response = await fetch(`/api/sme/dashboard?businessId=${user.userId}`);
+                const data = await response.json();
+                
+                document.getElementById('inventoryCount').innerText = data.totalProducts || 0;
+                document.getElementById('activeOrdersCount').innerText = data.pendingOrders || 0;
+                document.getElementById('marketValue').innerText = `$${(data.totalInventoryValue || 0).toLocaleString()}`;
+                
+                // Fetch AI Forecast (Mocking category for demo)
+                const forecastRes = await fetch(`/api/marketplace/recommendations?userId=${user.userId}&limit=3`);
+                const recommendations = await forecastRes.json();
+                
+                const forecastHtml = recommendations.length > 0 ? 
+                    recommendations.map(p => `
+                        <div style="padding: 15px; background: white; border-radius: 10px; margin-bottom: 10px; border-left: 5px solid var(--accent-color);">
+                            <strong>${p.name}</strong><br>
+                            <small>Predicted Growth: +12% | Confidence: High</small>
+                        </div>
+                    `).join('') : "No forecast data available.";
+                
+                document.getElementById('forecastContent').innerHTML = forecastHtml;
+                document.getElementById('forecastContent').style.display = 'block';
+                document.getElementById('forecastContent').style.background = 'none';
+
+                // Static recent shipments for now (would be /api/logistics/shipments)
+                document.getElementById('shipmentList').innerHTML = `
+                    <li style="padding: 10px 0; border-bottom: 1px solid #eee;">
+                        <span class="ai-badge" style="background:var(--accent-color); color:white; font-size:10px">In Transit</span><br>
+                        <strong>Order #8291</strong> - Kenya to Amsterdam
+                    </li>
+                    <li style="padding: 10px 0; border-bottom: 1px solid #eee;">
+                        <span class="ai-badge" style="background:#6b7280; color:white; font-size:10px">Delivered</span><br>
+                        <strong>Order #8120</strong> - Ghana to London
+                    </li>
+                `;
+
+            } catch (err) {
+                console.error("Failed to load dashboard data", err);
+            }
+        }
+    </script>
+</body>
+</html>

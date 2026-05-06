@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AgriSphere | Marketplace</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        .product-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 30px;
+            margin-top: 30px;
+        }
+        .product-card {
+            background: white;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s, box-shadow 0.3s;
+            cursor: pointer;
+            border: 1px solid #f3f4f6;
+        }
+        .product-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+            border-color: var(--accent-color);
+        }
+        .product-img {
+            width: 100%;
+            height: 200px;
+            background-color: #f3f4f6;
+            object-fit: cover;
+        }
+        .product-info {
+            padding: 20px;
+        }
+        .product-category {
+            font-size: 0.75rem;
+            color: #6b7280;
+            text-transform: uppercase;
+            font-weight: 700;
+            letter-spacing: 0.05em;
+        }
+        .product-name {
+            font-size: 1.125rem;
+            font-weight: 700;
+            color: var(--text-color);
+            margin: 4px 0 12px 0;
+        }
+        .product-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 1px solid #f3f4f6;
+        }
+        .product-price {
+            font-size: 1.25rem;
+            font-weight: 800;
+            color: var(--primary-color);
+        }
+        .search-container {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+        .search-input {
+            flex: 1;
+            padding: 14px 20px;
+            border-radius: 12px;
+            border: 1px solid #e5e7eb;
+            font-family: inherit;
+        }
+        .search-input:focus {
+            outline: none;
+            border-color: var(--primary-color);
+        }
+        .category-pill {
+            padding: 8px 16px;
+            background: white;
+            border: 1px solid #e5e7eb;
+            border-radius: 20px;
+            font-size: 0.875rem;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .category-pill.active {
+            background: var(--primary-color);
+            color: white;
+            border-color: var(--primary-color);
+        }
+        .payment-methods {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            margin-bottom: 25px;
+        }
+        .payment-method-card {
+            border: 1px solid #e5e7eb;
+            border-radius: 12px;
+            padding: 12px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+        }
+        .payment-method-card:hover {
+            border-color: var(--accent-color);
+            background: #f9fafb;
+        }
+        .payment-method-card.active {
+            border-color: var(--primary-color);
+            background: #f0fdf4;
+            box-shadow: 0 0 0 2px var(--primary-color);
+        }
+        .method-icon {
+            font-size: 1.5rem;
+        }
+        .method-name {
+            font-size: 0.75rem;
+            font-weight: 700;
+            color: var(--text-color);
+        }
+    </style>
+</head>
+<body>
+    <div class="dashboard-layout">
+        <aside class="sidebar">
+            <div class="sidebar-logo">
+                <span style="color: var(--secondary-color)">🌍</span> AgriSphere
+            </div>
+            <nav>
+                <ul class="nav-menu">
+                    <li class="nav-item">
+                        <a href="index.html" class="nav-link">Dashboard</a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="marketplace.html" class="nav-link active">Marketplace</a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="logistics.html" class="nav-link">Logistics</a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="sme.html" class="nav-link">SME Portal</a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="forecast.html" class="nav-link">AI Forecasts</a>
+                    </li>
+                </ul>
+            </nav>
+            <div style="margin-top: auto;">
+                <a href="login.html" class="nav-link" onclick="localStorage.clear()">Logout</a>
+            </div>
+        </aside>
+
+        <main class="main-content">
+            <header class="header-top">
+                <div>
+                    <h2>Global Marketplace</h2>
+                    <p style="color: #6b7280">Direct sourcing from certified sustainable farms.</p>
+                </div>
+            </header>
+
+            <div class="search-container">
+                <input type="text" id="searchInput" class="search-input" placeholder="Search products, regions, or categories...">
+                <button class="btn-primary" style="width: auto; padding: 0 30px;">Search</button>
+            </div>
+
+            <div id="categoryFilters" style="display: flex; gap: 10px; margin-bottom: 30px; overflow-x: auto; padding-bottom: 15px; white-space: nowrap; -webkit-overflow-scrolling: touch;">
+                <button class="category-pill active">All</button>
+                <button class="category-pill">Coffee Beans</button>
+                <button class="category-pill">Fruits</button>
+                <button class="category-pill">Grains</button>
+                <button class="category-pill">Dairy</button>
+                <button class="category-pill">Livestock</button>
+                <button class="category-pill">Seeds</button>
+                <button class="category-pill">Fertilizers</button>
+                <button class="category-pill">Beverages</button>
+                <button class="category-pill">Spices</button>
+                <button class="category-pill">Oils</button>
+                <button class="category-pill">Syrup</button>
+            </div>
+
+            <div id="productGrid" class="product-grid">
+                <!-- Products dynamically loaded here -->
+                <div style="text-align:center; grid-column: 1/-1; padding: 50px;">
+                    Loading global catalogue...
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Order Modal Overlay -->
+    <div id="orderModal" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.5); z-index:100; align-items:center; justify-content:center;">
+        <div style="background:white; padding:30px; border-radius:15px; width:450px; max-width:90%; box-shadow: 0 10px 25px rgba(0,0,0,0.2);">
+            <h3 style="margin-top:0; font-size:1.5rem; color:var(--text-color);">Place Order: <span id="modalProductName" style="color:var(--primary-color);"></span></h3>
+            <p style="color:#6b7280; margin-bottom:20px; font-weight:600;">Price: <span id="modalProductPrice"></span> / <span id="modalProductUnit"></span></p>
+            
+            <label style="display:block; margin-bottom:8px; font-weight:700; font-size:0.875rem; color:#374151;">QUANTITY</label>
+            <input type="number" id="orderQuantity" class="search-input" style="width:100%; box-sizing:border-box; margin-bottom:20px; padding:12px;" min="1" value="1">
+            
+            <label style="display:block; margin-bottom:8px; font-weight:700; font-size:0.875rem; color:#374151;">SHIPPING ADDRESS</label>
+            <textarea id="orderAddress" class="search-input" style="width:100%; box-sizing:border-box; margin-bottom:25px; resize:none; padding:12px;" rows="3" placeholder="Enter your full shipping address"></textarea>
+            
+            <div style="display:flex; justify-content:flex-end; gap:12px;">
+                <button class="btn-primary" style="background:#f3f4f6; color:#4b5563; width:auto; padding:10px 24px;" onclick="closeOrderModal()">Cancel</button>
+                <button class="btn-primary" style="width:auto; padding:10px 24px;" id="orderConfirmBtn" onclick="showPaymentStep()">Next: Payment</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Payment Modal Overlay -->
+    <div id="paymentModal" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.5); z-index:101; align-items:center; justify-content:center;">
+        <div style="background:white; padding:30px; border-radius:15px; width:450px; max-width:90%; box-shadow: 0 10px 25px rgba(0,0,0,0.2);">
+            <h3 style="margin-top:0; font-size:1.5rem; color:var(--text-color);">Secure Payment</h3>
+            <div id="paymentDetails" style="margin-bottom:25px;">
+                <div style="display:flex; justify-content:space-between; margin-bottom:10px;">
+                    <span style="color:#6b7280;">Subtotal:</span>
+                    <span id="paymentSubtotal" style="font-weight:700;">$0.00</span>
+                </div>
+                <div style="display:flex; justify-content:space-between; margin-bottom:10px;">
+                    <span style="color:#6b7280;">Cross-continent Fee (5%):</span>
+                    <span id="paymentFee" style="font-weight:700; color:var(--accent-color);">$0.00</span>
+                </div>
+                <div style="display:flex; justify-content:space-between; margin-top:15px; padding-top:15px; border-top:2px solid #f3f4f6;">
+                    <span style="font-weight:800; font-size:1.1rem;">Total to Pay:</span>
+                    <span id="paymentTotal" style="font-weight:800; font-size:1.1rem; color:var(--primary-color);">$0.00</span>
+                </div>
+            </div>
+
+            <label style="display:block; margin-bottom:12px; font-weight:700; font-size:0.875rem; color:#374151;">SELECT PAYMENT METHOD</label>
+            <div class="payment-methods">
+                <div class="payment-method-card active" onclick="selectPaymentMethod('CREDIT_CARD', this)">
+                    <span class="method-icon">💳</span>
+                    <span class="method-name">Card</span>
+                </div>
+                <div class="payment-method-card" onclick="selectPaymentMethod('MOBILE_MONEY', this)">
+                    <span class="method-icon">📱</span>
+                    <span class="method-name">Mobile</span>
+                </div>
+                <div class="payment-method-card" onclick="selectPaymentMethod('BANK_TRANSFER', this)">
+                    <span class="method-icon">🏦</span>
+                    <span class="method-name">Bank</span>
+                </div>
+            </div>
+
+            <div style="padding:15px; background:#f9fafb; border-radius:10px; margin-bottom:25px;">
+                <p style="margin:0; font-size:0.8rem; color:#6b7280; text-align:center;">
+                    🌍 Paying for goods from <span id="sellerContinentLabel" style="font-weight:700;">...</span> to <span id="buyerContinentLabel" style="font-weight:700;">...</span>
+                </p>
+            </div>
+            
+            <div style="display:flex; justify-content:flex-end; gap:12px;">
+                <button class="btn-primary" style="background:#f3f4f6; color:#4b5563; width:auto; padding:10px 24px;" onclick="closePaymentModal()">Back</button>
+                <button class="btn-primary" style="width:auto; padding:10px 24px;" onclick="submitOrderAndPay()">Pay & Place Order</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/app.js"></script>
+    <script>
+        const userData = JSON.parse(localStorage.getItem('user'));
+        if (!userData) window.location.href = '/login.html';
+
+        async function loadMarketplace() {
+            try {
+                const products = await AgriSphere.apiCall('/api/marketplace/products');
+                const grid = document.getElementById('productGrid');
+                
+                if (products.length === 0) {
+                    grid.innerHTML = '<div style="text-align:center; grid-column: 1/-1; padding: 50px;">No products found.</div>';
+                    return;
+                }
+
+                grid.innerHTML = products.map(product => {
+                    const prodStr = JSON.stringify(product).replace(/"/g, '&quot;');
+                    const fallbackImg = 'https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&q=80&w=800';
+                    return `
+                    <div class="product-card" onclick="openOrderModal(${prodStr})">
+                        <img src="${(product.images && product.images.length > 0) ? product.images[0] : fallbackImg}" 
+                             class="product-img" 
+                             alt="${product.name}"
+                             onerror="this.onerror=null;this.src='${fallbackImg}';">
+                        <div class="product-info">
+                            <div style="display:flex; justify-content:space-between; align-items:center">
+                                <span class="product-category">${product.category}</span>
+                                ${product.organic ? '<span class="ai-badge" style="font-size:10px; background:var(--secondary-color); padding:4px 8px; border-radius:12px; color:white;">Organic</span>' : ''}
+                            </div>
+                            <h3 class="product-name">${product.name}</h3>
+                            <div style="color: #6b7280; font-size: 0.875rem; margin-bottom: 10px;">
+                                📍 ${product.originCountry} | Grade: ${product.qualityGrade}
+                            </div>
+                            <div class="product-footer" style="flex-direction: column; align-items: stretch; gap: 10px;">
+                                <div style="display: flex; justify-content: space-between; align-items: center;">
+                                    <span class="product-price">${AgriSphere.formatCurrency(product.pricePerUnit)} <small style="font-size: 0.75rem; color: #6b7280">/ ${product.unit}</small></span>
+                                    <button class="btn-primary" style="width: auto; padding: 8px 16px; font-size: 0.875rem;" onclick="event.stopPropagation(); openOrderModal(${prodStr})">Buy Now</button>
+                                </div>
+                                <button class="btn-primary" style="background: var(--secondary-color); color: var(--primary-color);" onclick="event.stopPropagation(); importToInventory(${prodStr})">
+                                    📦 Add to SME Inventory
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    `;
+                }).join('');
+            } catch (err) {
+                console.error("Marketplace Load Error:", err);
+            }
+        }
+
+        async function importToInventory(product) {
+            const qty = prompt(`Enter quantity of ${product.name} to add to your inventory:`, "100");
+            if (!qty || isNaN(qty)) return;
+
+            try {
+                const inventoryItem = {
+                    businessId: userData.userId,
+                    productId: product.id,
+                    productName: product.name,
+                    quantityOnHand: parseFloat(qty),
+                    unit: product.unit,
+                    unitCost: product.pricePerUnit,
+                    reorderPoint: parseFloat(qty) * 0.2, // Auto-set reorder point to 20%
+                    storageLocation: "General Warehouse"
+                };
+
+                const result = await AgriSphere.apiCall('/api/sme/inventory', 'POST', inventoryItem);
+                
+                if (result.success) {
+                    alert(`Successfully added ${qty} ${product.unit} of ${product.name} to your SME Inventory!`);
+                } else {
+                    alert('Failed to add item to inventory.');
+                }
+            } catch (err) {
+                console.error("Inventory Import Error:", err);
+                alert("Error connecting to SME service.");
+            }
+        }
+
+        let currentOrderProduct = null;
+
+        function openOrderModal(product) {
+            currentOrderProduct = product;
+            document.getElementById('modalProductName').innerText = product.name;
+            document.getElementById('modalProductPrice').innerText = AgriSphere.formatCurrency(product.pricePerUnit);
+            document.getElementById('modalProductUnit').innerText = product.unit;
+            document.getElementById('orderQuantity').value = 1;
+            
+            const addressField = document.getElementById('orderAddress');
+            if (userData.companyName && userData.country) {
+                addressField.value = `${userData.companyName}, ${userData.country}`;
+            } else {
+                addressField.value = '';
+            }
+            
+            document.getElementById('orderModal').style.display = 'flex';
+        }
+
+        function closeOrderModal() {
+            document.getElementById('orderModal').style.display = 'none';
+        }
+
+        function showPaymentStep() {
+            if (!currentOrderProduct) return;
+            const qty = parseFloat(document.getElementById('orderQuantity').value);
+            const address = document.getElementById('orderAddress').value;
+            
+            if (!qty || qty <= 0) {
+                alert("Please enter a valid quantity.");
+                return;
+            }
+            if (!address.trim()) {
+                alert("Please enter a shipping address.");
+                return;
+            }
+
+            const subtotal = qty * currentOrderProduct.pricePerUnit;
+            const buyerContinent = userData.continent || 'Unknown';
+            const sellerContinent = currentOrderProduct.originContinent || 'Unknown';
+            
+            let fee = 0;
+            if (buyerContinent !== sellerContinent && buyerContinent !== 'Unknown' && sellerContinent !== 'Unknown') {
+                fee = subtotal * 0.05;
+            }
+
+            document.getElementById('paymentSubtotal').innerText = AgriSphere.formatCurrency(subtotal);
+            document.getElementById('paymentFee').innerText = AgriSphere.formatCurrency(fee);
+            document.getElementById('paymentTotal').innerText = AgriSphere.formatCurrency(subtotal + fee);
+            document.getElementById('sellerContinentLabel').innerText = sellerContinent;
+            document.getElementById('buyerContinentLabel').innerText = buyerContinent;
+
+            closeOrderModal();
+            document.getElementById('paymentModal').style.display = 'flex';
+        }
+
+        function closePaymentModal() {
+            document.getElementById('paymentModal').style.display = 'none';
+            document.getElementById('orderModal').style.display = 'flex';
+        }
+
+        let selectedPaymentMethod = 'CREDIT_CARD';
+
+        function selectPaymentMethod(method, element) {
+            selectedPaymentMethod = method;
+            document.querySelectorAll('.payment-method-card').forEach(el => el.classList.remove('active'));
+            element.classList.add('active');
+        }
+
+        async function submitOrderAndPay() {
+            if (!currentOrderProduct) return;
+            const qty = parseFloat(document.getElementById('orderQuantity').value);
+            const address = document.getElementById('orderAddress').value;
+            const subtotal = qty * currentOrderProduct.pricePerUnit;
+            const buyerContinent = userData.continent || 'Unknown';
+            const sellerContinent = currentOrderProduct.originContinent || 'Unknown';
+
+            try {
+                // 1. Create Order
+                const orderRequest = {
+                    buyerId: userData.userId || userData.id || 1,
+                    sellerId: currentOrderProduct.farmerId || 1,
+                    shippingAddress: address.trim(),
+                    items: [
+                        {
+                            productId: currentOrderProduct.id,
+                            quantity: qty,
+                            unitPrice: currentOrderProduct.pricePerUnit
+                        }
+                    ]
+                };
+
+                const orderResult = await AgriSphere.apiCall('/api/marketplace/orders', 'POST', orderRequest);
+                
+                if (orderResult.success || orderResult.orderId) {
+                    const orderId = orderResult.orderId;
+                    
+                    // 2. Process Payment
+                    const paymentRequest = {
+                        orderId: orderId,
+                        amount: subtotal,
+                        buyerContinent: buyerContinent,
+                        sellerContinent: sellerContinent,
+                        paymentMethod: selectedPaymentMethod
+                    };
+                    
+                    const paymentResult = await AgriSphere.apiCall('/api/payments/process', 'POST', paymentRequest);
+                    
+                    if (paymentResult.status === 'COMPLETED') {
+                        alert(`Success! Order #${orderId} has been placed and paid successfully. ✅\n\nTransaction Ref: ${paymentResult.transactionReference}`);
+                        document.getElementById('paymentModal').style.display = 'none';
+                        currentOrderProduct = null;
+                        loadMarketplace();
+                    } else {
+                        alert('Order placed, but payment failed. Reference Order #' + orderId);
+                    }
+                }
+            } catch (err) {
+                console.error("Order/Payment error:", err);
+                alert("An error occurred during transaction: " + err.message);
+            }
+        }
+
+        loadMarketplace();
+    </script>
+</body>
+</html>
